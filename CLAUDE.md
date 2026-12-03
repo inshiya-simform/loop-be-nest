@@ -4,7 +4,7 @@ Backend API for **Loop**, a short-video "reels" app (feed, friends, blends, prof
 
 **Stack:** NestJS 12 (ESM, Express adapter) · PostgreSQL · Prisma 7 (`prisma-client` generator + `@prisma/adapter-pg`) · Zod 4 validation · Vitest · oxlint · Prettier.
 
-> Status: **scaffold only.** Infrastructure is wired (config, Prisma, health, errors, rate limiting, OpenAPI). Feature modules are empty shells; `prisma/schema.prisma` has no models yet.
+> Status: infrastructure is wired (config, Prisma, health, errors, rate limiting, OpenAPI) and **auth** is built (JWT, email OTP, `/users/me`). Other feature modules are empty shells.
 
 ## Commands
 
@@ -163,7 +163,7 @@ Prettier, matching the web app: no semicolons, single quotes, trailing commas, w
 ### Security
 
 - `helmet`, CORS restricted to `CORS_ORIGINS`, global `ThrottlerGuard` (`THROTTLE_LIMIT`/min). Use `@SkipThrottle()` / `@Throttle()` per route; tighten auth routes (login, verify, resend).
-- **Auth (to build):** prefer Nest's first-party `@nestjs/authentication` (password hashing, tokens, sessions) and `@nestjs/authorization`. Sign-in must not leak whether an email exists (constant-time verify against a dummy hash). Token secrets ≥ 32 bytes. Once auth exists, move the throttler `APP_GUARD` into a module imported **after** the auth module so limits are per user.
+- **Auth (`modules/auth`, `@nestjs/authentication`):** a global guard closes every route; mark open ones `@Public()`. Clients send `Authorization: Bearer <accessToken>` (JWT HS256, `JWT_ACCESS_TTL`); `POST /auth/refresh` rotates single-use refresh tokens stored hashed in `refresh_tokens` (`PrismaRefreshTokenStore`; reuse revokes the family). Read the user with `@CurrentUser()` or `AuthenticationContext.requireUser()` (type `AuthUser`). Sign-in never leaks whether an account exists (`PasswordHasher.verify` against a dummy hash). `JWT_SECRET` ≥ 32 bytes. `RateLimitModule` is imported after `AuthModule`, so limits are per user. OTP emails: `VerificationMailer` only logs the code in development — no mail transport yet.
 - Logger redacts `password`, `authorization`, `code`, `token` params.
 
 ### Testing (Vitest)
@@ -179,6 +179,6 @@ Nest has first-party packages — check them first: `@nestjs/authentication`, `@
 ## Gotchas
 
 - Run the app with the Nest CLI or `node dist/main.js`, **not `tsx`** (no decorator metadata → DI breaks).
-- After editing `schema.prisma`, regenerate (`db:migrate` does it) or types won't match.
+- After editing `schema.prisma`, run `db:migrate` **and then `db:generate`** (Prisma 7's `migrate dev` does not regenerate the client) or types won't match.
 - Express matches routes in declaration order: declare `/reels/feed` before `/reels/:id`.
 - Stop a background server by PID or port (`kill $(lsof -ti tcp:3000 -sTCP:LISTEN)`), never `pkill -f nest`.

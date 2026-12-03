@@ -25,6 +25,21 @@ export const envSchema = z.object({
 
   /** Requests per minute per client before the API answers 429. */
   THROTTLE_LIMIT: z.coerce.number().int().positive().default(100),
+
+  /** HS256 secret for access tokens: at least 32 bytes (`openssl rand -base64 32`). */
+  JWT_SECRET: z
+    .string()
+    .refine((value) => Buffer.byteLength(value) >= 32, 'JWT_SECRET must be at least 32 bytes'),
+  /** Access-token lifetime, e.g. `15m`. Keep it short: access tokens can't be revoked. */
+  JWT_ACCESS_TTL: z
+    .string()
+    .regex(/^\d+[smhd]$/)
+    .default('15m'),
+  /** Lifetime of one refresh token, e.g. `30d`. Each refresh issues a new one. */
+  JWT_REFRESH_TTL: z
+    .string()
+    .regex(/^\d+[smhd]$/)
+    .default('30d'),
 })
 
 export type Env = z.infer<typeof envSchema>

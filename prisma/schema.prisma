@@ -18,3 +18,69 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+/// A Loop account. Signs in with email or username + password once the email is verified.
+model User {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  name            String
+  /// Lowercase, ^[a-z0-9._]+$, 3–24 chars.
+  username        String    @unique
+  /// Lowercase.
+  email           String    @unique
+  passwordHash    String    @map("password_hash")
+  /// Avatar background colour shown with the initials.
+  color           String    @default("#E5D9FF")
+  emailVerifiedAt DateTime? @map("email_verified_at") @db.Timestamptz(3)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  verificationCode EmailVerificationCode?
+  refreshTokens    RefreshToken[]
+
+  @@map("users")
+}
+
+/// The pending 6-digit email OTP of an unverified user (one at a time; resend replaces it).
+model EmailVerificationCode {
+  userId    String   @id @map("user_id") @db.Uuid
+  /// SHA-256 of the code, hex.
+  codeHash  String   @map("code_hash")
+  attempts  Int      @default(0)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("email_verification_codes")
+}
+
+/// Refresh tokens issued by @nestjs/authentication's TokenService (stored hashed, single use, rotated in families).
+model RefreshToken {
+  /// SHA-256 of the token.
+  id              String    @id
+  familyId        String    @map("family_id")
+  userId          String    @map("user_id") @db.Uuid
+  claims          Json?
+  usedAt          DateTime? @map("used_at") @db.Timestamptz(3)
+  expiresAt       DateTime  @map("expires_at") @db.Timestamptz(3)
+  familyExpiresAt DateTime  @map("family_expires_at") @db.Timestamptz(3)
+  createdAt       DateTime  @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([familyId])
+  @@index([userId])
+  @@index([familyExpiresAt])
+  @@map("refresh_tokens")
+}
+
+/// Revoked refresh-token families. Kept apart from the tokens so a revocation also covers tokens saved later.
+model RevokedRefreshTokenFamily {
+  familyId        String   @id @map("family_id")
+  /// When the family could no longer be used anyway; rows past it can be deleted.
+  familyExpiresAt DateTime @map("family_expires_at") @db.Timestamptz(3)
+  revokedAt       DateTime @default(now()) @map("revoked_at") @db.Timestamptz(3)
+
+  @@index([familyExpiresAt])
+  @@map("revoked_refresh_token_families")
+}
