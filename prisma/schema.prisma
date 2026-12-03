@@ -1,0 +1,20 @@
+// Loop database schema. Docs: https://pris.ly/d/prisma-schema
+//
+// Conventions (see CLAUDE.md):
+// - Models PascalCase singular, mapped to snake_case plural tables: @@map("reels")
+// - Fields camelCase, mapped to snake_case columns: @map("created_at")
+// - Ids: String @id @default(uuid(7)) @db.Uuid
+// - Timestamps: createdAt DateTime @default(now()) @db.Timestamptz(3)
+//               updatedAt DateTime @updatedAt @db.Timestamptz(3)
+// - Relations declare onDelete explicitly; index every foreign key.
+//
+// After editing: `npm run db:migrate -- --name <change>` (creates + applies a migration, regenerates the client).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
