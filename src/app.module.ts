@@ -5,6 +5,7 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter.js'
 import { RateLimitModule } from './common/throttling/rate-limit.module.js'
 import { AppConfigModule } from './config/app-config.module.js'
 import { HealthModule } from './health/health.module.js'
+import { MailModule } from './mail/mail.module.js'
 import { AuthModule } from './modules/auth/auth.module.js'
 import { BlendsModule } from './modules/blends/blends.module.js'
 import { FriendsModule } from './modules/friends/friends.module.js'
@@ -20,6 +21,7 @@ import { PrismaModule } from './prisma/prisma.module.js'
     AppConfigModule,
     PrismaModule,
     HealthModule,
+    MailModule,
 
     // Auth first: its global guard must run before the others (rate limiting reads the user).
     AuthModule,

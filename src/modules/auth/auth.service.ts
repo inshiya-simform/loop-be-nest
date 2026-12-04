@@ -14,12 +14,10 @@ import { Prisma } from '../../generated/prisma/client.js'
 import { UsersRepository } from '../users/users.repository.js'
 import { toMe, type MeResponse } from '../users/users.mapper.js'
 import type { AuthUser } from '../users/user.types.js'
+import { CODE_TTL_MS, MAX_CODE_ATTEMPTS } from './auth.constants.js'
 import { AuthRepository } from './auth.repository.js'
 import type { Login, Resend, Signup, Verify } from './auth.schemas.js'
 import { VerificationMailer } from './verification-mailer.service.js'
-
-export const CODE_TTL_MS = 10 * 60 * 1000
-export const MAX_CODE_ATTEMPTS = 5
 
 export type AuthSession = TokenPair & { user: MeResponse }
 

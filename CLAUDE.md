@@ -163,7 +163,7 @@ Prettier, matching the web app: no semicolons, single quotes, trailing commas, w
 ### Security
 
 - `helmet`, CORS restricted to `CORS_ORIGINS`, global `ThrottlerGuard` (`THROTTLE_LIMIT`/min). Use `@SkipThrottle()` / `@Throttle()` per route; tighten auth routes (login, verify, resend).
-- **Auth (`modules/auth`, `@nestjs/authentication`):** a global guard closes every route; mark open ones `@Public()`. Clients send `Authorization: Bearer <accessToken>` (JWT HS256, `JWT_ACCESS_TTL`); `POST /auth/refresh` rotates single-use refresh tokens stored hashed in `refresh_tokens` (`PrismaRefreshTokenStore`; reuse revokes the family). Read the user with `@CurrentUser()` or `AuthenticationContext.requireUser()` (type `AuthUser`). Sign-in never leaks whether an account exists (`PasswordHasher.verify` against a dummy hash). `JWT_SECRET` ≥ 32 bytes. `RateLimitModule` is imported after `AuthModule`, so limits are per user. OTP emails: `VerificationMailer` only logs the code in development — no mail transport yet.
+- **Auth (`modules/auth`, `@nestjs/authentication`):** a global guard closes every route; mark open ones `@Public()`. Clients send `Authorization: Bearer <accessToken>` (JWT HS256, `JWT_ACCESS_TTL`); `POST /auth/refresh` rotates single-use refresh tokens stored hashed in `refresh_tokens` (`PrismaRefreshTokenStore`; reuse revokes the family). Read the user with `@CurrentUser()` or `AuthenticationContext.requireUser()` (type `AuthUser`). Sign-in never leaks whether an account exists (`PasswordHasher.verify` against a dummy hash). `JWT_SECRET` ≥ 32 bytes. `RateLimitModule` is imported after `AuthModule`, so limits are per user. OTP emails go through `EmailService` (`src/mail/`, SendGrid's `@sendgrid/mail`): sent when `SENDGRID_API_KEY` is set, otherwise (development only) logged; production requires the key, and `MAIL_FROM` must be a verified SendGrid sender.
 - Logger redacts `password`, `authorization`, `code`, `token` params.
 
 ### Testing (Vitest)
@@ -174,7 +174,7 @@ Prettier, matching the web app: no semicolons, single quotes, trailing commas, w
 
 ### Before reaching for a library
 
-Nest has first-party packages — check them first: `@nestjs/authentication`, `@nestjs/authorization`, `@nestjs/storage` (S3 / file uploads for reels), `@nestjs/mail` (OTP emails), `@nestjs/bullmq` (video processing jobs), `@nestjs/schedule`, `@nestjs/event-emitter`, `@nestjs/cache-manager`. The installed agent skills in `.claude/skills/nestjs-*` have checked recipes; NestJS 12 docs index: https://docs.nestjs.com/llms.txt (append `.md` to any chapter URL).
+Nest has first-party packages — check them first: `@nestjs/authentication`, `@nestjs/authorization`, `@nestjs/storage` (S3 / file uploads for reels), `@nestjs/bullmq` (video processing jobs), `@nestjs/schedule`, `@nestjs/event-emitter`, `@nestjs/cache-manager`. The installed agent skills in `.claude/skills/nestjs-*` have checked recipes; NestJS 12 docs index: https://docs.nestjs.com/llms.txt (append `.md` to any chapter URL).
 
 ## Gotchas
 
